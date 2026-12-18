@@ -28,7 +28,7 @@ let rightArm;
 let leftArm;
 let num = 8;
 let radius = 8;
-let length = 25;
+let length = 40;
 
 // CANVAS SIZE
 let videoWidth = 800;
@@ -45,7 +45,7 @@ let osc;
 let audioStarted = false;
 
 const scaleNotes = [
-  65.41, 73.42, 77.78, 98.00, 116.54,   // C2 minor pentatonic
+  65.41, 73.42, 77.78, 98.00, 116.54,   // C2
   130.81, 146.83, 155.56, 196.00, 233.08, // C3
   261.63, 293.66, 311.13, 392.00, 466.16, // C4
   523.25, 587.33, 622.25, 783.99          // C5
@@ -94,10 +94,9 @@ async function setup() {
   osc.amp(0);
 
   engine = Engine.create();
-  //         num , radius, length, anchorX, anchorY, offset
-  leftArm = new Arm(num, radius, length, 620, 500, -50);
-  rightArm = new Arm(num, radius, length, 1050, 500, 50);
-
+  // num , radius, length, anchorX, anchorY, offset
+  leftArm = new Arm(num, radius, length, (window.innerWidth/2) - 210, 500, -50);
+  rightArm = new Arm(num, radius, length, (window.innerWidth/2) + 230, 500, 50);
 
   // load model  
   handPose = await ml5.handPose({ flipped: true });
@@ -116,6 +115,9 @@ function draw() {
 
   background(img);
   Engine.update(engine);
+
+  let leftPinch = null;
+  let rightPinch = null;
 
   let leftArmEnd = null;
   let rightArmEnd = null;
@@ -148,59 +150,61 @@ function draw() {
 
       if (hand.handedness === "Left") {
         leftArmEnd = armEnd;
+        leftPinch = {x: pinchX, y:pinchY};
       }
 
       if (hand.handedness === "Right") {
         rightArmEnd = armEnd;
+        rightPinch = {x: pinchX, y:pinchY};
       }
     }
   }
-if (audioStarted) {
-  // pitch  height
-  if (rightArmEnd) {
-    const noteIndex = round(
-      map(
-        rightArmEnd.y,
-        height,
+  if (audioStarted) {
+    // pitch height
+    if (rightArmEnd) {
+      const noteIndex = round(
+        map(
+          rightArmEnd.y,
+          height,
+          0,
+          0,
+          scaleNotes.length - 1,
+          true
+        )
+      );
+      currentPitch = scaleNotes[noteIndex];
+    }
+
+    // volume distance from shoulder
+    if (leftArmEnd) {
+      const maxReach = (num - 1) * length;
+
+      const leftDistance = dist(leftArmEnd.x,
+        leftArmEnd.y,
+        leftArm.anchorX,
+        leftArm.anchorY
+      );
+
+      const volume = map(
+        leftDistance,
         0,
-        0,
-        scaleNotes.length - 1,
+        maxReach,
+        0.02,
+        0.25,
         true
-      )
-    );
+      );
 
-    currentPitch = scaleNotes[noteIndex];
+      osc.freq(currentPitch, 0.04);
+      osc.amp(volume, 0.08);
+    } else {
+      osc.amp(0, 0.15);
+    }
   }
-
-  // volume distance from  shoulder
-  if (leftArmEnd) {
-    const maxReach = (num - 1) * length;
-
-    const leftDistance = dist(
-      leftArmEnd.x,
-      leftArmEnd.y,
-      leftArm.anchorX,
-      leftArm.anchorY
-    );
-
-    const volume = map(
-      leftDistance,
-      0,
-      maxReach,
-      0.02,
-      0.25,
-      true
-    );
-
-    osc.freq(currentPitch, 0.04);
-    osc.amp(volume, 0.08);
-  } else {
-    osc.amp(0, 0.15);
-  }
-}
 
   rightArm.display();
   leftArm.display();
+
+   window.pinches = { left: leftPinch, right: rightPinch };
 }
 
 function gotHands(results) {

@@ -18,6 +18,12 @@ const objToRender = "yarn";
 const modelGroup = new THREE.Group();
 scene.add(modelGroup);
 
+const MAX_LR = 1.2;
+const MAX_UD = 0.5;
+const ROTATION_SMOOTHING = 1.2;
+const timer = new THREE.Timer();
+timer.connect(document);
+
 const renderer = new THREE.WebGLRenderer({
   antialias: true,
   alpha: true
@@ -33,13 +39,10 @@ controls.target.set(0, 0, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 
-// Environment lighting from Stager
+// env lighting from stager
 new EXRLoader().load("/assets/studio_black_soft_light.exr", (texture) => {
   texture.mapping = THREE.EquirectangularReflectionMapping;
   scene.environment = texture;
-
-  // Uncomment if you want the studio image as the background:
-  // scene.background = texture;
 });
 
 // Extra lighting
@@ -87,17 +90,52 @@ loader.load(
   }
 );
 
-function animate() {
+let lookYaw = 0;
+let lookPitch = 0;
+
+function getTargetLook() {
+  const pinches = window.pinches;
+
+  // no hands return to center
+  if (!pinches || !pinches.left || !pinches.right) {
+    return { yaw: 0, pitch: 0 };   
+  }
+
+  const leftPinch = pinches.left;
+  const rightPinch = pinches.right;
+
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+
+  // midpoint of both pinches
+  const avgX = (leftPinch.x + rightPinch.x) / 2;
+  const avgY = (leftPinch.y + rightPinch.y) / 2;
+
+  // normalize to |x| < 1
+  let nx = THREE.MathUtils.clamp((avgX - W / 2) / (W / 2), -1, 1);
+  let ny = THREE.MathUtils.clamp((avgY - H / 2) / (H / 2), -1, 1);
+
+  return {
+    yaw: nx * MAX_LR,
+    pitch: ny * MAX_UD
+  };
+}
+
+function animate(timestamp) {
   requestAnimationFrame(animate);
 
-  // Rotate model using a hand pinch
-  if (hands.length > 0 && isPinching && object) {
-    modelGroup.rotation.y =
-      -3 + (pinchX / window.innerWidth) * 3;
+  timer.update(timestamp);
+  const deltaTime = timer.getDelta();
 
-    modelGroup.rotation.x =
-      -1.2 + (pinchY / window.innerHeight) * 2.5;
-  }
+  const target = getTargetLook();
+
+  // frame-rate smoothing
+  const t = 1 - Math.exp(-ROTATION_SMOOTHING * deltaTime);
+  lookYaw = THREE.MathUtils.lerp(lookYaw, target.yaw, t);
+  lookPitch = THREE.MathUtils.lerp(lookPitch, target.pitch, t);
+
+  // pivot centered model
+  modelGroup.rotation.set(lookPitch, lookYaw, 0);
 
   controls.update();
   renderer.render(scene, camera);
