@@ -34,7 +34,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.domElement.classList.add("obj-layer");
 document.body.appendChild(renderer.domElement);
 
-// Mouse / trackpad controls
+// mouse / trackpad controls
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 0, 0);
 controls.enableDamping = true;
@@ -66,17 +66,17 @@ loader.load(
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
 
-    // Center model on the scene origin
+    // center model on the scene origin
     object.position.sub(center);
     modelGroup.add(object);
 
-    // Fit camera automatically, then move it farther back
+    // fit camera
     const maxDimension = Math.max(size.x, size.y, size.z);
     const distance =
       (maxDimension / 2) /
-      Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      Math.tan(THREE.MathUtils.degToRad(camera.fov / 1.85));
 
-    camera.position.set(0, 0, distance * 1.8);
+    camera.position.set(0, 0, distance * 2);
     camera.near = maxDimension / 100;
     camera.far = maxDimension * 100;
     camera.updateProjectionMatrix();
