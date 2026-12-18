@@ -1,3 +1,5 @@
+import { Arm } from "./arm.js";
+
 /*
 ----- Coding Tutorial by Patt Vira ----- 
 Name: Springy Chain with matter.js (p5.js)
@@ -22,7 +24,7 @@ const THUMB_TIP = 4;
 const INDEX_TIP = 8;
 
 // matter.js
-const { Engine, Bodies, Composite, Composites, Constraint } = Matter;
+const { Engine } = window.Matter;
 let engine;
 let rightArm;
 let leftArm;
@@ -95,8 +97,8 @@ async function setup() {
 
   engine = Engine.create();
   // num , radius, length, anchorX, anchorY, offset
-  leftArm = new Arm(num, radius, length, (window.innerWidth/2) - 210, 500, -50);
-  rightArm = new Arm(num, radius, length, (window.innerWidth/2) + 230, 500, 50);
+  leftArm = new Arm(engine, num, radius, length, (window.innerWidth/2) - 210, 500, -50);
+  rightArm = new Arm(engine, num, radius, length, (window.innerWidth/2) + 230, 500, 50);
 
   // load model  
   handPose = await ml5.handPose({ flipped: true });
@@ -105,7 +107,7 @@ async function setup() {
   video.size(800, 600);
   video.hide();
 
-  img = await loadImage('/assets/desk-Camera.png');
+  img = await loadImage('assets/desk-Camera.png');
 
   handPose.detectStart(video, gotHands);
   calculateVideoScale();
@@ -210,3 +212,8 @@ function draw() {
 function gotHands(results) {
   hands = results;
 }
+
+// p5's global mode looks for these callbacks on window. Explicit assignment
+// lets Vite bundle this file as a module for production deployment.
+window.setup = setup;
+window.draw = draw;

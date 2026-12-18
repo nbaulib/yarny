@@ -1,5 +1,8 @@
-class Arm {
-  constructor(num, radius, length, anchorX, anchorY, offset) {
+const { Bodies, Composite, Composites } = window.Matter;
+
+export class Arm {
+  constructor(engine, num, radius, length, anchorX, anchorY, offset) {
+    this.engine = engine;
     this.bodies = [];
     this.num = num;
     this.radius = radius;
@@ -26,7 +29,7 @@ class Arm {
       stiffness: 0.5,
     }
     Composites.chain(this.chains, 0, 0, 0, 0, options);
-    Composite.add(engine.world, this.chains);
+    Composite.add(this.engine.world, this.chains);
   }
 
   display() {

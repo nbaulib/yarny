@@ -14,6 +14,7 @@ const camera = new THREE.PerspectiveCamera(
 
 let object;
 const objToRender = "yarn";
+const assetUrl = (filename) => `${import.meta.env.BASE_URL}assets/${filename}`;
 
 const modelGroup = new THREE.Group();
 scene.add(modelGroup);
@@ -40,7 +41,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 
 // env lighting from stager
-new EXRLoader().load("/assets/studio_black_soft_light.exr", (texture) => {
+new EXRLoader().load(assetUrl("studio_black_soft_light.exr"), (texture) => {
   texture.mapping = THREE.EquirectangularReflectionMapping;
   scene.environment = texture;
 });
@@ -57,7 +58,7 @@ scene.add(ambientLight);
 const loader = new GLTFLoader();
 
 loader.load(
-  `/assets/${objToRender}.glb`,
+  assetUrl(`${objToRender}.glb`),
   (gltf) => {
     object = gltf.scene;
 
