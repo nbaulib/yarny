@@ -87,6 +87,8 @@ function startAudio() {
 }
 
 // Browser audio must begin from a click or tap
+// what happens if i take this out
+// if needed how can i make the user know they must click the page
 window.addEventListener("pointerdown", startAudio);
 
 async function setup() {
@@ -108,7 +110,7 @@ async function setup() {
 
   video = createCapture(VIDEO, { flipped: true });
   video.size(800, 600);
-  video.hide();  
+  video.hide();
 
   handPose.detectStart(video, gotHands);
   calculateVideoScale();
@@ -162,6 +164,7 @@ function draw() {
       }
     }
   }
+
   if (audioStarted) {
     // pitch height
     if (rightArmEnd) {
@@ -206,6 +209,16 @@ function draw() {
 
   rightArm.display();
   leftArm.display();
+
+  if (!audioStarted) {
+    push();
+    fill(255);
+    noStroke();
+    textAlign(CENTER, CENTER);
+    textSize(24);
+    text("Click anywhere to start sound", width / 2, 50);
+    pop();
+  }
 
   window.pinches = { left: leftPinch, right: rightPinch };
 }
