@@ -2,7 +2,7 @@
 
 Experience Yarny here: https://nbaulib.github.io/yarny/
 
-Yarny is a theremin-like instrument and a fidget toy. It's a ball of yarn with two stringy arms, and it responds to your webcam. Pinch to grab its arms, then move them to play.
+Yarny is a theremin-like instrument. He is a ball of yarn with two stringy arms.
 
 https://github-production-user-asset-6210df.s3.amazonaws.com/69161557/748951147-194d7295-eb55-42a8-933c-a314ce3130c1.mp4?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAVCODYLSA53PQK4ZA%2F20261218%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261218T214405Z&X-Amz-Expires=300&X-Amz-Signature=00612c20be653538969ba907068293612de4893538319766e5096acd8bce9409&X-Amz-SignedHeaders=host&response-content-type=video%2Fmp4 
 
