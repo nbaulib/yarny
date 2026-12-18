@@ -12,7 +12,7 @@ https://github-production-user-asset-6210df.s3.amazonaws.com/69161557/748951147-
 - Left arm controls volume
 - Right arm controls pitch
 
-![yarnyStill](https://i.imgur.com/vMiTEgb.jpeg)
+<!-- ![yarnyStill](https://i.imgur.com/vMiTEgb.jpeg) -->
 
 ## How
 - **Arms:** p5.js and matter.js (2D physics engine)
