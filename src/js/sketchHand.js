@@ -19,6 +19,7 @@ let isPinching = false;
 let handPose;
 let video;
 let hands = [];
+const assetUrl = (filename) => `${import.meta.env.BASE_URL}assets/${filename}`;
 let backgroundImage;
 
 const THUMB_TIP = 4;
@@ -108,7 +109,7 @@ async function setup() {
   video.size(800, 600);
   video.hide();
 
-  backgroundImage = loadImage('/assets/desk-Camera.png');
+  backgroundImage = loadImage(assetUrl('desk-Camera.png'));
 
   handPose.detectStart(video, gotHands);
   calculateVideoScale();
