@@ -19,6 +19,7 @@ let isPinching = false;
 let handPose;
 let video;
 let hands = [];
+let backgroundImage;
 
 const THUMB_TIP = 4;
 const INDEX_TIP = 8;
@@ -107,7 +108,7 @@ async function setup() {
   video.size(800, 600);
   video.hide();
 
-  img = await loadImage('assets/desk-Camera.png');
+  backgroundImage = loadImage('/assets/desk-Camera.png');
 
   handPose.detectStart(video, gotHands);
   calculateVideoScale();
@@ -115,7 +116,7 @@ async function setup() {
 
 function draw() {
 
-  background(img);
+  background(backgroundImage);
   Engine.update(engine);
 
   let leftPinch = null;
