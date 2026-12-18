@@ -5,8 +5,7 @@
         "preview": "vite preview"
     },
     "dependencies": {
-        "three": "^0.187.0",
-        "wiggle": "^0.0.17"
+        "three": "^0.187.0"
     },
     "devDependencies": {
         "vite": "^7.0.0"
