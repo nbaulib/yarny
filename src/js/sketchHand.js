@@ -91,6 +91,7 @@ window.addEventListener("pointerdown", startAudio);
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
+  backgroundImage = await loadImage(assetUrl('desk-Camera.png'));
 
   // AUDIO
   osc = new p5.Oscillator("triangle");
@@ -99,17 +100,15 @@ async function setup() {
 
   engine = Engine.create();
   // num , radius, length, anchorX, anchorY, offset
-  leftArm = new Arm(engine, num, radius, length, (window.innerWidth/2) - 210, 500, -50);
-  rightArm = new Arm(engine, num, radius, length, (window.innerWidth/2) + 230, 500, 50);
+  leftArm = new Arm(engine, num, radius, length, (window.innerWidth / 2) - 210, 500, -50);
+  rightArm = new Arm(engine, num, radius, length, (window.innerWidth / 2) + 230, 500, 50);
 
   // load model  
   handPose = await ml5.handPose({ flipped: true });
 
   video = createCapture(VIDEO, { flipped: true });
   video.size(800, 600);
-  video.hide();
-
-  backgroundImage = loadImage(assetUrl('desk-Camera.png'));
+  video.hide();  
 
   handPose.detectStart(video, gotHands);
   calculateVideoScale();
@@ -154,12 +153,12 @@ function draw() {
 
       if (hand.handedness === "Left") {
         leftArmEnd = armEnd;
-        leftPinch = {x: pinchX, y:pinchY};
+        leftPinch = { x: pinchX, y: pinchY };
       }
 
       if (hand.handedness === "Right") {
         rightArmEnd = armEnd;
-        rightPinch = {x: pinchX, y:pinchY};
+        rightPinch = { x: pinchX, y: pinchY };
       }
     }
   }
@@ -208,7 +207,7 @@ function draw() {
   rightArm.display();
   leftArm.display();
 
-   window.pinches = { left: leftPinch, right: rightPinch };
+  window.pinches = { left: leftPinch, right: rightPinch };
 }
 
 function gotHands(results) {
